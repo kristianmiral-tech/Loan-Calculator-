@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Loan Amortization & Early Payoff Calculator</title>
+   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5578216950670475"
+     crossorigin="anonymous"></script>
+  <!-- Tailwind CSS for modern mobile-responsive UI -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for data visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen font-sans antialiased">
+
+    <div class="max-w-4xl mx-auto px-4 py-8">
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-500 sm:text-4xl">
+                Loan & Early Payoff Calculator
+            </h1>
+            <p class="text-gray-400 mt-2 text-sm sm:text-base">
+                Calculate your amortization schedule and see how much time and money you save with extra payments.
+            </p>
+        </header>
+
+        <!-- Main Grid Layout -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <!-- Inputs Panel -->
+            <div class="bg-gray-800 p-6 rounded-2xl shadow-xl md:col-span-1 border border-gray-700 h-fit">
+                <h2 class="text-lg font-bold text-emerald-400 mb-4 flex items-center gap-2">
+                    <span>⚙️</span> Loan Parameters
+                </h2>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1">Loan Amount ($)</label>
+                        <input type="number" id="loanAmount" value="250000" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-emerald-500 transition">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1">Interest Rate (%)</label>
+                        <input type="number" id="interestRate" value="6.5" step="0.1" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-emerald-500 transition">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1">Loan Term (Years)</label>
+                        <input type="number" id="loanTerm" value="30" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-emerald-500 transition">
+                    </div>
+
+                    <div class="pt-4 border-t border-gray-700">
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-teal-400 mb-1">Extra Monthly Payment ($)</label>
+                        <input type="number" id="extraPayment" value="200" class="w-full bg-gray-700 border border-teal-600/50 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-teal-500 transition">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Panel -->
+            <div class="md:col-span-2 space-y-6">
+                <!-- KPI Dashboard Metric Cards -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-gray-800 p-4 rounded-xl border border-gray-700">
+                        <p class="text-xs text-gray-400 uppercase font-medium">Standard Payment</p>
+                        <p id="statMonthlyPayment" class="text-xl sm:text-2xl font-bold text-white mt-1">$0.00</p>
+                    </div>
+                    <div class="bg-gray-800 p-4 rounded-xl border border-gray-700">
+                        <p class="text-xs text-gray-400 uppercase font-medium">Total Interest (Base)</p>
+                        <p id="statTotalInterest" class="text-xl sm:text-2xl font-bold text-gray-300 mt-1">$0.00</p>
+                    </div>
+                    <div class="bg-emerald-950/40 p-4 rounded-xl border border-emerald-500/30 col-span-1">
+                        <p class="text-xs text-emerald-400 uppercase font-medium">Interest Saved</p>
+                        <p id="statInterestSaved" class="text-xl sm:text-2xl font-bold text-emerald-400 mt-1">$0.00</p>
+                    </div>
+                    <div class="bg-teal-950/40 p-4 rounded-xl border border-teal-500/30 col-span-1">
+                        <p class="text-xs text-teal-400 uppercase font-medium">Time Shaved Off</p>
+                        <p id="statTimeSaved" class="text-xl sm:text-2xl font-bold text-teal-400 mt-1">0 Months</p>
+                    </div>
+                </div>
+
+                <!-- Interactive Visualization Chart -->
+                <div class="bg-gray-800 p-4 rounded-2xl border border-gray-700 shadow-xl">
+                    <div class="h-64 relative">
+                        <canvas id="scheduleChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabular Data View -->
+        <div class="bg-gray-800 rounded-2xl border border-gray-700 shadow-xl overflow-hidden">
+            <div class="px-6 py-4 bg-gray-750 border-b border-gray-700 flex justify-between items-center">
+                <h3 class="font-bold text-gray-200">Amortization Breakdown</h3>
+                <span class="text-xs bg-gray-700 px-2 py-1 rounded text-gray-400">Scrollable Table</span>
+            </div>
+            <div class="overflow-x-auto max-h-96 overflow-y-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="bg-gray-900 text-gray-400 uppercase text-xs tracking-wider sticky top-0">
+                            <th class="p-3">Month</th>
+                            <th class="p-3">Payment</th>
+                            <th class="p-3">Principal</th>
+                            <th class="p-3">Interest</th>
+                            <th class="p-3">Extra Pay</th>
+                            <th class="p-3">Balance</th>
+                        </tr>
+                    </thead>
+                    <tbody id="scheduleTableBody" class="divide-y divide-gray-700/50 text-gray-300">
+                        <!-- Dynamic Rows Injected via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Core App Engine JavaScript Logic -->
+    <script>
+        let chartInstance = null;
+
+        // Initialize App & Context UI Listeners
+        const inputElements = ['loanAmount', 'interestRate', 'loanTerm', 'extraPayment'];
+        inputElements.forEach(id => {
+            document.getElementById(id).addEventListener('input', calculateLoan);
+        });
+
+        // Main Amortization Matrix Calculations Engine
+        function calculateLoan() {
+            const principalBase = parseFloat(document.getElementById('loanAmount').value) || 0;
+            const annualRate = parseFloat(document.getElementById('interestRate').value) || 0;
+            const years = parseInt(document.getElementById('loanTerm').value) || 0;
+            const monthlyExtra = parseFloat(document.getElementById('extraPayment').value) || 0;
+
+            if (principalBase <= 0 || annualRate <= 0 || years <= 0) return;
+
+            const monthlyRate = (annualRate / 100) / 12;
+            const totalPaymentsBase = years * 12;
+
+            // Compute Base Scheduled Math Line Item
+            const baseMonthlyPayment = principalBase * (monthlyRate * Math.pow(1 + monthlyRate, totalPaymentsBase)) / (Math.pow(1 + monthlyRate, totalPaymentsBase) - 1);
+            
+            // Build Base Baseline Run Matrix without Extra Payments
+            let balanceBase = principalBase;
+            let totalInterestBase = 0;
+            for (let i = 0; i < totalPaymentsBase; i++) {
+                let interestPaymentBase = balanceBase * monthlyRate;
+                let principalPaymentBase = baseMonthlyPayment - interestPaymentBase;
+                totalInterestBase += interestPaymentBase;
+                balanceBase -= principalPaymentBase;
+                if(balanceBase < 0) balanceBase = 0;
+            }
+
+            // Build Run Matrix loop WITH Extra Accelerated Adjustments 
+            let balance = principalBase;
+            let totalInterestAccelerated = 0;
+            let chartLabels = [];
+            let chartBalances = [];
+            let tableHTML = '';
+            let monthCounter = 0;
+
+            while (balance > 0 && monthCounter < totalPaymentsBase) {
+                monthCounter++;
+                let interestPayment = balance * monthlyRate;
+                let principalPayment = baseMonthlyPayment - interestPayment;
+                
+                // Cap calculations to prevent overpaying final pennies
+                if ((principalPayment + interestPayment) > balance) {
+                    principalPayment = balance;
+                }
+
+                let actualExtra = monthlyExtra;
+                if ((balance - principalPayment) < actualExtra) {
+                    actualExtra = balance - principalPayment;
+                }
+
+                totalInterestAccelerated += interestPayment;
+                balance = balance - (principalPayment + actualExtra);
+                if (balance < 0) balance = 0;
+
+                chartLabels.push(`M ${monthCounter}`);
+                chartBalances.push(Math.round(balance));
+
+                // Table Row UI Builder Template injection
+                tableHTML += `
+                    <tr class="hover:bg-gray-700/30 transition">
+                        <td class="p-3 font-medium text-gray-400">${monthCounter}</td>
+                        <td class="p-3">$${(principalPayment + interestPayment).toFixed(2)}</td>
+                        <td class="p-3">$${principalPayment.toFixed(2)}</td>
+                        <td class="p-3 text-red-400/80">$${interestPayment.toFixed(2)}</td>
+                        <td class="p-3 text-teal-400">$${actualExtra.toFixed(2)}</td>
+                        <td class="p-3 font-semibold text-emerald-400">$${balance.toFixed(2)}</td>
+                    </tr>
+                `;
+            }
+
+            // Update UI Interface elements
+            document.getElementById('statMonthlyPayment').innerText = `$${baseMonthlyPayment.toFixed(2)}`;
+            document.getElementById('statTotalInterest').innerText = `$${totalInterestBase.toFixed(2)}`;
+            
+            const interestSaved = Math.max(0, totalInterestBase - totalInterestAccelerated);
+            const monthsSaved = Math.max(0, totalPaymentsBase - monthCounter);
+            
+            document.getElementById('statInterestSaved').innerText = `$${interestSaved.toFixed(2)}`;
+            document.getElementById('statTimeSaved').innerText = `${monthsSaved} Mo (${(monthsSaved/12).toFixed(1)} Yrs)`;
+            document.getElementById('scheduleTableBody').innerHTML = tableHTML;
+
+            updateChart(chartLabels, chartBalances);
+        }
+
+        // Render Chart JS Visualization Matrix
+        function updateChart(labels, dataPoints) {
+            const ctx = document.getElementById('scheduleChart').getContext('2d');
+            
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Remaining Loan Principal Balance ($)',
+                        data: dataPoints,
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        fill: true,
+                        tension: 0.2,
+                        pointRadius: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: { display: false },
+                        y: {
+                            grid: { color: 'rgba(255,255,255,0.05)' },
+                            ticks: { color: '#9ca3af', font: { size: 10 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Run Calculation Loop on First Run Init Load
+        calculateLoan();
+    </script>
+</body>
+</html>
